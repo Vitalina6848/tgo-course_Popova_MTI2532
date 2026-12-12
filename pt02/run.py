@@ -4285,7 +4285,31 @@ def main():
         vocab_size=tokenizer.vocab_size,
         n_words=300 if args.fast else 2000
     )
+    # Повторная оценка Qwen в быстром режиме,
+    # если бонус уже выполнен.
+    if args.fast and (output_dir / "greedy_check.json").is_file():
 
+        qwen_model, qwen_tokenizer = load_qwen_for_run(
+            model_dir=args.qwen_dir,
+            device=device
+        )
+
+        evaluation["qwen"] = evaluate_qwen(
+            qwen_model,
+            qwen_tokenizer,
+            val_words[:evaluation["words"]]
+        )
+
+        (output_dir / "eval.json").write_text(
+            json.dumps(
+                evaluation,
+                ensure_ascii=False,
+                indent=2
+            ),
+            encoding="utf-8"
+        )
+
+        del qwen_model, qwen_tokenizer
     # --------------------------------------------------------
     # БОНУСНЫЕ ЗАДАНИЯ
     # --------------------------------------------------------
